@@ -1,0 +1,12 @@
+---
+title: "Segunda Evaluación"
+author: "Paola N. Kalil Rivera"
+date: "`r format(Sys.time(), '%Y-%b-%d, %I:%M %p')`"
+output: html_document
+---
+
+### __EXAMEN 1__
+```{r, message = FALSE, warning = FALSE}
+library(readxl)
+```
+
