@@ -40,7 +40,7 @@ output:
   <center>
   <img src="Ginger.jpg" width="340" height="320"/>
   </center>
-* Mi segundo nombre es __Nicole__<br>
+* Mi segundo nombre es __Nicole__ pero no soy __Nikki__<br>
 * Me gusta ir al bosque __de noche__<br>
 * Rapto ranitas de labio blanco (*Leptodactylus albilabris*) __por diversión__<br>
 
