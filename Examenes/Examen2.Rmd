@@ -6,8 +6,124 @@ output: html_document
 ---
 
 ### __EXAMEN 2__
+##### __LIBRARIES__
 ```{r, message = FALSE, warning = FALSE}
+library(ggplot2)
 library(readxl)
+library(dplyr)
+library(tidyverse)
+library(lessR)
+library(BSDA)
+library(RVAideMemoire)
+library(car)
+library(coin)
+library(rstatix)
 ```
-Dataset
+##### __Q1.ANOVA__
+__Land Use and Insect Diversity__
+Adams et al. (2020) investigated how different land-use types influence insect diversity in California. They used insect traps to collect insects across different land-use types, including dense forest, developed areas, urban areas, and natural areas.<br>
+__Your task:__ Compare insect richness among the different land-use types using the provided dataset. Use an appropriate statistical analysis to determine whether insect richness differs among land-use types and interpret your results.<br>
+__Dataset__
+```{r}
+datainsect <- read.csv("C:/Users/Paola N Kalil Rivera/OneDrive - University of Puerto Rico/Documents/R Studio/IntroductiontoRstudio/insect_richness.csv")
+```
 
+```{r}
+head(datainsect)
+```
+__Anova model__
+```{r}
+insectR1 <- aov(Richness ~ urbanName,
+                data = datainsect)
+summary(insectR1)
+```
+__Assumptions__
+```{r}
+shapiro.test(residuals(insectR1))
+bartlett.test(Richness ~ urbanName, data = datainsect)
+```
+__Post hoc test and Plot__
+```{r}
+TukeyHSD(insectR1)
+plot(TukeyHSD(insectR1))
+```
+__Interpretation of results__<br>
+We set out to compare the relationship between different land-use types and the influence they had in the insect richness in California. Even though the data did not abide by all the assumptions needed to conduct an ANOVA analysis, due to the absence of normality (p = 0.004) despite groups having homogeneity in their variance (p = 0.751). We found that there is significant difference between one of the groups (F~(3,236)~ = 4.898, p = 0.0025, r^2^=). A post-hoc Tukey's HSD test revealed that the differences were seen in Natural-Dense, and Natural-Developed (p = 0.0026, p = 0.013 respectively). The results suggests that there is a direct effect in insect richness when it comes to land use when comparing a control environment with a developed or dense landscape.
+
+##### __Q2.CORRELATION__
+__Sexual Attractiveness and Survival in Guppies__
+Brooks (2000) investigated the relationship between male sexual attractiveness and offspring survival in guppies (Poecilia reticulata). The study examined whether male attractiveness was associated with different components of reproductive success and offspring fitness.<br>
+__Your task:__ Using the provided dataset, evaluate the relationship between male attractiveness and survival. Perform an appropriate correlation analysis, visualize the relationship, and interpret your results.<br>
+__Dataset__
+```{r}
+datafish <- read.csv("C:/Users/Paola N Kalil Rivera/OneDrive - University of Puerto Rico/Documents/R Studio/IntroductiontoRstudio/fish_guppies.csv")
+```
+
+```{r}
+head(datafish)
+names(datafish)
+```
+__Normality test__
+```{r}
+shapiro.test(datafish$fatherOrnamentation)
+shapiro.test(datafish$sonAttractiveness)
+```
+__Correlation Assumptions__
+```{r}
+test <- cor.test(datafish$fatherOrnamentation,
+         datafish$sonAttractiveness,
+         method= "spearman",
+         exact= FALSE)
+test
+```
+
+```{r}
+rho <- test$estimate
+R_squared <- rho^2
+R_squared
+p_value <- test$p.value
+p_value
+```
+__Plot__
+```{r}
+ggplot(datafish,
+       aes(x= fatherOrnamentation, 
+           y=sonAttractiveness)) +
+  geom_point() + 
+  geom_smooth(method=lm, se=F) +
+  theme_bw()
+```
+__Interpretation of results__<br>
+We set out to evaluate the relationship between male sexual attractiveness and offspring survival in guppies. A Spearman’s rho correlation identified a moderate, but not significant correlation (rho=0.58,p=0.0002,r2=0.34) This indicates that of all the components that influence offspring survival rates, the factor of male sexual attractivness alone can account for 37% of their life expectancy. This information strongly suggests that male attractivness have not contributed to the survival rates, reproductive success and offspring fitness.<br>
+
+##### __Q3.T-TEST__
+__Predation and Horn Length in Horned Lizards__
+Young et al. (2004) investigated whether predation by loggerhead shrikes influences horn length in flat-tailed horned lizards (Phrynosoma mcallii). They compared horn length between lizards that were alive and those that had been killed by predators.<br>
+__Your task:__ Using the provided dataset, compare horn length between living and predated lizards. Perform an appropriate statistical analysis to determine whether mean horn length differs between the two groups and interpret your results.<br>
+__Dataset__
+```{r}
+datalizards <- read.csv("C:/Users/Paola N Kalil Rivera/OneDrive - University of Puerto Rico/Documents/R Studio/IntroductiontoRstudio/chap12e3HornedLizards.csv")
+```
+
+```{r}
+head(datalizards)
+```
+__Normality test__
+```{r}
+byf.shapiro(squamosalHornLength~Survival, data=datalizards)
+```
+__Equal variance__
+```{r}
+var.test(squamosalHornLength~Survival, data=datalizards)
+```
+__T-Test__
+```{r}
+wilcox.test(filter(datalizards, Survival == "living")$squamosalHornLength,
+            filter(datalizards, Survival == "killed")$squamosalHornLength,
+            alternative = c("two.sided"),
+            paired = FALSE, 
+            var.equal = TRUE)
+cohens_d(squamosalHornLength ~ Survival, data=datalizards)
+```
+__Interpretation of results__<br>
+We set out to compare the horn length of Phrynosoma mcallii and their survival, and to find a relationship between the two factors. To conduct this analysis, we used a two-tailed Wilcox test because one of the data is not being normally distributed (p~killed~ = 0.065, p~living~ = <0.001), while both groups displayed homogeneity in their variance (p = 0.7859). The results showed a significant difference between both groups (W~(182)~= 3438.5, p = <0.001). This difference can not be determined because despite a Cohen test being done for the data, resulting in a ES = -0.859, is not possible to determine the effect size. The results suggest that there is a significant difference between the horn length of killed and living Phrynosoma mcallii individuals, which can possibily indicate that this can influence their risk of depredation. 
